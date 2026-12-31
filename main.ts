@@ -5,3 +5,4 @@ mkdirSync("/output", { recursive: true });
 // entrypoint can also be smoke-tested locally before submission.
 const source = existsSync("/bot/PREDICTED.json") ? "/bot/PREDICTED.json" : "PREDICTED.json";
 copyFileSync(source, "/output/PREDICTED.json");
+console.log("PREDICTED.json copied to /output");

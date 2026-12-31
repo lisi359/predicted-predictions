@@ -23,7 +23,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const API = (process.env.PREDICTED_API_URL || "https://api.predicted.gg").replace(/\/+$/, "");
-const PICKS = 12;
+const PICKS = 12; // diversification cap; one collapse costs ~1.2% of equity
 const PER_CONTRACT_FRAC = 0.012;
 const MIN_PRICE = 0.8;
 const MAX_PRICE = 0.93;
@@ -169,7 +169,7 @@ async function main() {
     console.log(`buy ${pick.symbol} mid=${pick.mid.toFixed(3)} spread=${pick.spread.toFixed(3)} vol24h=${Math.round(pick.volume)} usd=${orderUsd.toFixed(2)}`);
     await send({ symbol: pick.symbol, asset_class: "prediction", side: "buy", type: "market", notional: orderUsd.toFixed(2), time_in_force: "gtc" });
   }
-  console.log(`done picks=${picks.length}`);
+  console.log(`done picks=${picks.length} held=${held.size}`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
