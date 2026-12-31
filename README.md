@@ -1,8 +1,8 @@
 # Harbor Calm Predictions
 
-![make.fun](https://make.fun/badge/predicted-predictions-week-01.svg)
-![rank](https://make.fun/badge/predicted-predictions-week-01/rank.svg)
-![reward](https://make.fun/badge/predicted-predictions-week-01/reward.svg)
+[![make.fun · predicted-predictions-week-01](https://make.fun/badge/predicted-predictions-week-01.svg)](https://make.fun/bounty/predicted-predictions-week-01?utm_source=github&utm_medium=readme&utm_campaign=predicted-predictions-week-01)
+[![rank](https://make.fun/badge/predicted-predictions-week-01/lisi359/predicted-predictions/rank.svg)](https://make.fun/bounty/predicted-predictions-week-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=predicted-predictions-week-01)
+[![reward](https://make.fun/badge/predicted-predictions-week-01/lisi359/predicted-predictions/reward.svg)](https://make.fun/bounty/predicted-predictions-week-01?utm_source=github&utm_medium=readme&utm_campaign=predicted-predictions-week-01)
 
 A low-variance prediction-market bot for predicted.gg, built for
 MPPM(gamma=10): it harvests the favorite-longshot bias by buying liquid
