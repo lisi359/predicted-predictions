@@ -25,9 +25,9 @@ import { pathToFileURL } from "node:url";
 const API = (process.env.PREDICTED_API_URL || "https://api.predicted.gg").replace(/\/+$/, "");
 const PICKS = 12; // diversification cap; one collapse costs ~1.2% of equity
 const PER_CONTRACT_FRAC = 0.012;
-const MIN_PRICE = 0.8;
+const MIN_PRICE = 0.75;
 const MAX_PRICE = 0.93;
-const MAX_SPREAD = 0.02;
+const MAX_SPREAD = 0.03;
 const TAKE_PROFIT = 0.97;
 const STOP = 0.65;
 const DAY_MS = 86_400_000;
@@ -62,7 +62,7 @@ export function contractSymbol(slug, side, token) {
 }
 
 export function isFavoritePick({ mid, spread, endsAt }, now = Date.now()) {
-  return mid >= MIN_PRICE && mid <= MAX_PRICE && spread <= MAX_SPREAD && endsAt > now + 8 * DAY_MS && endsAt < now + 45 * DAY_MS;
+  return mid >= MIN_PRICE && mid <= MAX_PRICE && spread <= MAX_SPREAD && endsAt > now + 5 * DAY_MS && endsAt < now + 60 * DAY_MS;
 }
 
 async function polymarketContracts(wanted) {
@@ -151,7 +151,8 @@ async function main() {
     const c = priced.find((p) => p.symbol === symbol);
     const mark = c?.mid ?? Number(pos.mark_price);
     if (!Number.isFinite(mark)) continue;
-    if (mark >= TAKE_PROFIT || mark <= STOP) {
+    const endsSoon = c && c.endsAt < Date.now() + 7 * DAY_MS;
+    if (mark >= TAKE_PROFIT || mark <= STOP || endsSoon) {
       console.log(`exit ${symbol} mark=${mark.toFixed(3)}`);
       await send({ symbol, asset_class: "prediction", side: "sell", type: "market", qty: String(pos.qty), time_in_force: "gtc" });
       held.delete(symbol);
@@ -163,8 +164,11 @@ async function main() {
     .filter((c) => isFavoritePick(c) && !held.has(c.symbol))
     .sort((a, b) => b.volume - a.volume)
     .slice(0, Math.max(0, PICKS - held.size));
-  const orderUsd = Math.min(equity * PER_CONTRACT_FRAC * buyScale, maxOrderUsd);
   for (const pick of picks) {
+    // Price-tier sizing: 0.82-0.90 favorites carry the measured edge;
+    // above 0.90 the remaining upside is thin, so size down.
+    const frac = pick.mid <= 0.9 ? 0.015 : 0.008;
+    const orderUsd = Math.min(equity * frac * buyScale, maxOrderUsd);
     if (orderUsd < 10) break;
     console.log(`buy ${pick.symbol} mid=${pick.mid.toFixed(3)} spread=${pick.spread.toFixed(3)} vol24h=${Math.round(pick.volume)} usd=${orderUsd.toFixed(2)}`);
     await send({ symbol: pick.symbol, asset_class: "prediction", side: "buy", type: "market", notional: orderUsd.toFixed(2), time_in_force: "gtc" });
